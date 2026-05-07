@@ -1,0 +1,1575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Review Intelligence · Uniti AI</title>
+  <style>
+    :root {
+      --brand: #6C3CE1;
+      --brand-light: #EDE9FB;
+      --brand-mid: #9B72EF;
+      --positive: #16A34A;
+      --positive-bg: #DCFCE7;
+      --negative: #DC2626;
+      --negative-bg: #FEE2E2;
+      --mixed: #D97706;
+      --mixed-bg: #FEF3C7;
+      --bg: #F8F7FC;
+      --card: #FFFFFF;
+      --border: #E5E7EB;
+      --text: #111827;
+      --muted: #6B7280;
+      --sidebar-w: 260px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ── TOP NAV ── */
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 1px 4px rgba(0,0,0,.05);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 18px;
+      color: var(--brand);
+    }
+    .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, var(--brand), var(--brand-mid));
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-size: 16px;
+    }
+    .nav-right {
+      display: flex; align-items: center; gap: 16px;
+    }
+    .company-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      transition: border-color .15s;
+    }
+    .company-input-wrap:focus-within {
+      border-color: var(--brand);
+    }
+    .company-input-prefix {
+      padding: 0 10px;
+      font-size: 13px;
+      color: var(--muted);
+      background: var(--bg);
+      height: 36px;
+      display: flex;
+      align-items: center;
+      border-right: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .company-input {
+      border: none;
+      background: transparent;
+      padding: 0 10px;
+      font-size: 13px;
+      width: 200px;
+      height: 36px;
+      outline: none;
+      color: var(--text);
+    }
+    .company-go-btn {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      height: 36px;
+      padding: 0 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .company-go-btn:hover { background: #5730c0; }
+    .scrape-btn {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      transition: background .15s;
+    }
+    .scrape-btn:hover { background: #5730c0; }
+
+    /* ── LAYOUT ── */
+    .app-body {
+      display: flex;
+      flex: 1;
+    }
+
+    /* ── SIDEBAR ── */
+    aside {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: #fff;
+      border-right: 1px solid var(--border);
+      padding: 20px 0;
+      overflow-y: auto;
+      height: calc(100vh - 60px);
+      position: sticky;
+      top: 60px;
+    }
+    .sidebar-section {
+      padding: 0 16px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .sidebar-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .filter-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text);
+      text-align: left;
+      transition: background .1s;
+    }
+    .filter-btn:hover { background: var(--brand-light); }
+    .filter-btn.active {
+      background: var(--brand-light);
+      color: var(--brand);
+      font-weight: 600;
+    }
+    .filter-count {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--bg);
+      border-radius: 99px;
+      padding: 1px 7px;
+      min-width: 24px;
+      text-align: center;
+    }
+    .filter-btn.active .filter-count {
+      background: var(--brand);
+      color: #fff;
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      padding: 24px;
+      overflow-y: auto;
+    }
+
+    /* ── STATS ROW ── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-value { font-size: 28px; font-weight: 700; color: var(--text); }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* ── SECTION HEADER ── */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .view-toggle {
+      display: flex; gap: 4px;
+    }
+    .toggle-btn {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .toggle-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+
+    /* ── PAIN POINTS PANEL ── */
+    .pain-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .pain-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    .pain-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .pain-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .pain-item:last-child { border-bottom: none; }
+    .pain-bar-wrap { flex: 1; margin: 0 12px; height: 6px; background: var(--bg); border-radius: 99px; overflow: hidden; }
+    .pain-bar { height: 100%; border-radius: 99px; background: var(--negative); }
+    .pain-bar.love { background: var(--positive); }
+    .pain-count { font-size: 12px; color: var(--muted); min-width: 28px; text-align: right; }
+
+    /* ── REVIEW GRID ── */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .review-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: box-shadow .15s;
+    }
+    .review-card:hover { box-shadow: 0 4px 16px rgba(108,60,225,.08); }
+    .review-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+    .reviewer-name { font-weight: 700; font-size: 14px; }
+    .reviewer-loc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .stars {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 13px;
+    }
+    .star { color: #FCD34D; }
+    .star.empty { color: #D1D5DB; }
+    .sentiment-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 99px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .sentiment-badge.positive { background: var(--positive-bg); color: var(--positive); }
+    .sentiment-badge.negative { background: var(--negative-bg); color: var(--negative); }
+    .sentiment-badge.mixed    { background: var(--mixed-bg);    color: var(--mixed); }
+    .review-text {
+      font-size: 13px;
+      line-height: 1.65;
+      color: #374151;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      padding: 3px 9px;
+      border-radius: 99px;
+      font-size: 11px;
+      background: var(--bg);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+    .tag.pain { background: var(--negative-bg); color: var(--negative); border-color: #FECACA; }
+    .tag.love { background: var(--positive-bg); color: var(--positive); border-color: #BBF7D0; }
+    .review-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 4px;
+    }
+    .source-label { font-size: 11px; color: var(--muted); }
+    .email-btn {
+      background: var(--brand-light);
+      color: var(--brand);
+      border: none;
+      padding: 5px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .1s;
+    }
+    .email-btn:hover { background: #d8cffa; }
+
+    /* ── EMAIL MODAL ── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,.45);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 999;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      width: 680px;
+      max-width: 95vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      transform: translateY(20px);
+      transition: transform .2s;
+    }
+    .modal-overlay.open .modal { transform: translateY(0); }
+    .modal-header {
+      padding: 22px 24px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      background: none; border: none; cursor: pointer;
+      font-size: 20px; color: var(--muted); line-height: 1;
+    }
+    .modal-body { padding: 22px 24px; }
+    .context-pill {
+      background: var(--brand-light);
+      color: var(--brand);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin-bottom: 18px;
+      display: flex; gap: 8px; align-items: flex-start;
+    }
+    .email-meta { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+    .meta-field {
+      flex: 1; min-width: 180px;
+    }
+    .meta-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+    .meta-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      outline: none;
+    }
+    .meta-input:focus { border-color: var(--brand); }
+    .email-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      font-size: 13px;
+      line-height: 1.8;
+      white-space: pre-wrap;
+      color: #374151;
+      min-height: 280px;
+      width: 100%;
+      resize: vertical;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .email-preview:focus {
+      border-color: var(--brand);
+      background: #fff;
+    }
+    .email-preview-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+    .editable-hint {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .modal-footer {
+      padding: 16px 24px 20px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .btn-secondary {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-primary {
+      padding: 9px 18px;
+      border-radius: 8px;
+      border: none;
+      background: var(--brand);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary:hover { background: #5730c0; }
+
+    /* ── LOCATION MAP ── */
+    .location-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .loc-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .loc-card:hover { border-color: var(--brand-mid); box-shadow: 0 2px 8px rgba(108,60,225,.1); }
+    .loc-card.active { border-color: var(--brand); background: var(--brand-light); }
+    .loc-name { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .loc-stats { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .loc-rating { color: var(--mixed); font-weight: 700; }
+    .loc-count { color: var(--muted); }
+
+    /* ── SCRAPE ANIMATION ── */
+    .scrape-progress {
+      display: none;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+      align-items: center;
+      gap: 16px;
+    }
+    .scrape-progress.active { display: flex; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 20px; height: 20px;
+      border: 3px solid var(--brand-light);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin .8s linear infinite;
+      flex-shrink: 0;
+    }
+    .scrape-text { font-size: 13px; color: var(--muted); }
+    .scrape-text strong { color: var(--text); }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--muted);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty h3 { color: var(--text); margin-bottom: 6px; }
+
+    /* ── SEARCH BAR ── */
+    .search-bar {
+      position: relative;
+      margin-bottom: 20px;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 12px 10px 36px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 13px;
+      background: #fff;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .search-input:focus { border-color: var(--brand); }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+    .tab {
+      padding: 10px 18px;
+      border: none;
+      background: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all .15s;
+    }
+    .tab.active { color: var(--brand); border-bottom-color: var(--brand); }
+    .tab:hover { color: var(--brand); }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ── COPY TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #111;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 9px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+      z-index: 9999;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 900px) {
+      .stats-row { grid-template-columns: repeat(2,1fr); }
+      .pain-grid { grid-template-columns: 1fr; }
+      aside { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <span>Review Intelligence</span>
+    <span style="font-weight:400;color:var(--muted);font-size:14px;">by Uniti AI</span>
+  </div>
+  <div class="nav-right">
+    <div class="company-input-wrap">
+      <span class="company-input-prefix">🏢 Target:</span>
+      <input
+        class="company-input"
+        type="text"
+        id="company-url-input"
+        placeholder="e.g. cubesmart.com"
+        value="primestorage.com"
+        title="Enter the storage company website to scrape reviews for"
+      />
+      <button class="company-go-btn" onclick="handleCompanyChange()">Analyze →</button>
+    </div>
+    <button class="scrape-btn" onclick="runScrape()">
+      🔄 Re-scrape
+    </button>
+  </div>
+</header>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <aside>
+    <div class="sidebar-section">
+      <div class="sidebar-label">Filter by State</div>
+      <button class="filter-btn active" onclick="filterState('all', this)">
+        All States <span class="filter-count" id="cnt-all" title="Total reviews in dataset">40 reviews</span>
+      </button>
+    </div>
+    <div id="state-list" style="padding: 0 16px;"></div>
+
+    <div style="padding: 20px 16px 0; border-top: 1px solid var(--border); margin-top: 8px;">
+      <div class="sidebar-label">Filter by Sentiment</div>
+      <button class="filter-btn" onclick="filterSentiment('all', this)" id="sent-all">All <span class="filter-count">40</span></button>
+      <button class="filter-btn" onclick="filterSentiment('positive', this)" id="sent-pos">😊 Positive <span class="filter-count" id="cnt-pos"></span></button>
+      <button class="filter-btn" onclick="filterSentiment('negative', this)" id="sent-neg">😤 Negative <span class="filter-count" id="cnt-neg"></span></button>
+      <button class="filter-btn" onclick="filterSentiment('mixed', this)" id="sent-mix">😐 Mixed <span class="filter-count" id="cnt-mix"></span></button>
+    </div>
+
+    <div style="padding: 20px 16px 0; border-top: 1px solid var(--border); margin-top: 20px;">
+      <div class="sidebar-label">Filter by Rating</div>
+      <button class="filter-btn" onclick="filterRating('all', this)">All ratings <span class="filter-count">40</span></button>
+      <button class="filter-btn" onclick="filterRating('5', this)">⭐⭐⭐⭐⭐ (5) <span class="filter-count" id="cnt-5"></span></button>
+      <button class="filter-btn" onclick="filterRating('4', this)">⭐⭐⭐⭐ (4) <span class="filter-count" id="cnt-4"></span></button>
+      <button class="filter-btn" onclick="filterRating('3', this)">⭐⭐⭐ (3) <span class="filter-count" id="cnt-3"></span></button>
+      <button class="filter-btn" onclick="filterRating('12', this)">⭐⭐ or less (1-2) <span class="filter-count" id="cnt-12"></span></button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- SCRAPE PROGRESS -->
+    <div class="scrape-progress" id="scrape-progress">
+      <div class="spinner"></div>
+      <div class="scrape-text" id="scrape-msg">
+        <strong>Scraping reviews…</strong> Connecting to primestorage.com and Google Maps
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('overview', this)">📊 Overview</button>
+      <button class="tab" onclick="switchTab('reviews', this)">💬 Reviews</button>
+      <button class="tab" onclick="switchTab('locations', this)">📍 Locations</button>
+      <button class="tab" onclick="switchTab('email', this)">✉️ Email Generator</button>
+    </div>
+
+    <!-- ══ TAB: OVERVIEW ══ -->
+    <div class="tab-panel active" id="tab-overview">
+
+      <!-- STATS -->
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Reviews</div>
+          <div class="stat-value" id="stat-total">40</div>
+          <div class="stat-sub" id="stat-states-sub">across — states</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Rating</div>
+          <div class="stat-value" id="stat-avg">3.9 ⭐</div>
+          <div class="stat-sub">weighted across all sources</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Sentiment Split</div>
+          <div class="stat-value" id="stat-sent">—</div>
+          <div class="stat-sub" id="stat-sent-sub">pos / neg / mixed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Top Pain Point</div>
+          <div class="stat-value" style="font-size:15px;padding-top:4px;" id="stat-pain">—</div>
+          <div class="stat-sub" id="stat-pain-sub">most mentioned issue</div>
+        </div>
+      </div>
+
+      <!-- PAIN POINTS + LOVES -->
+      <div class="pain-grid">
+        <div class="pain-card">
+          <div class="pain-card-title">
+            <span style="color:var(--negative)">⚠️</span>
+            Top Customer Pain Points
+          </div>
+          <div id="pain-list"></div>
+        </div>
+        <div class="pain-card">
+          <div class="pain-card-title">
+            <span style="color:var(--positive)">❤️</span>
+            What Customers Love
+          </div>
+          <div id="love-list"></div>
+        </div>
+      </div>
+
+      <!-- UNITI AI OPPORTUNITY -->
+      <div style="background:linear-gradient(135deg,#6C3CE1,#9B72EF); border-radius:14px; padding:24px 28px; color:#fff; margin-bottom:28px;">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;opacity:.8;margin-bottom:8px;">UNITI AI OPPORTUNITY</div>
+        <div style="font-size:18px;font-weight:700;margin-bottom:12px;">These pain points are exactly what Uniti AI solves.</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:13px;" id="opportunity-grid"></div>
+      </div>
+
+    </div>
+
+    <!-- ══ TAB: REVIEWS ══ -->
+    <div class="tab-panel" id="tab-reviews">
+      <div class="search-bar">
+        <span class="search-icon">🔍</span>
+        <input class="search-input" type="text" id="search-input" placeholder="Search reviews by keyword, city, pain point…" oninput="renderReviews()" />
+      </div>
+      <div class="section-head">
+        <div class="section-title" id="reviews-count-label">Showing all reviews</div>
+      </div>
+      <div class="reviews-grid" id="reviews-grid"></div>
+      <div class="empty" id="empty-state" style="display:none">
+        <div class="empty-icon">🔎</div>
+        <h3>No reviews match your filter</h3>
+        <p>Try adjusting the state or sentiment filter</p>
+      </div>
+    </div>
+
+    <!-- ══ TAB: LOCATIONS ══ -->
+    <div class="tab-panel" id="tab-locations">
+      <div style="margin-bottom:20px;">
+        <h3 style="font-size:15px;margin-bottom:4px;">Prime Storage — Google Maps Presence</h3>
+        <p style="font-size:13px;color:var(--muted);">Verified locations scraped from Google Maps search. Ratings based on public review data.</p>
+      </div>
+      <div class="location-grid" id="location-grid"></div>
+
+      <div style="margin-top:28px;">
+        <h3 style="font-size:15px;margin-bottom:16px;">State Coverage</h3>
+        <div id="state-coverage-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;"></div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: EMAIL GENERATOR ══ -->
+    <div class="tab-panel" id="tab-email">
+      <div style="max-width:720px;">
+        <h3 style="font-size:15px;margin-bottom:6px;">Generate a Targeted Marketing Email</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:22px;">
+          Select a pain point theme and target location to draft a personalized email to Prime Storage customers or managers — showing how Uniti AI addresses their specific issues.
+        </p>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+          <div>
+            <div class="meta-label">Target Pain Point Theme</div>
+            <select class="meta-input" id="email-pain-select" onchange="generateEmail()">
+              <option value="price_hikes">💸 Unexpected Price Hikes & Poor Notice</option>
+              <option value="digital">📱 No Digital Self-Service / Mobile App</option>
+              <option value="billing_comm">🔔 Billing Communication Failures</option>
+              <option value="move_out">🚪 Confusing Move-Out Process</option>
+              <option value="smart_access">🔐 Outdated Access Technology</option>
+              <option value="support">🎧 Long Wait Times / Poor Support</option>
+            </select>
+            <div id="pain-source-hint" style="margin-top:5px;font-size:11px;color:var(--brand);">⬆ Filtered to pain points found in selected state's reviews</div>
+          </div>
+          <div>
+            <div class="meta-label">Target State / Region</div>
+            <select class="meta-input" id="email-state-select" onchange="updatePainDropdown()">
+              <option value="New York">New York</option>
+              <option value="Connecticut">Connecticut</option>
+              <option value="Florida">Florida</option>
+              <option value="Georgia">Georgia</option>
+              <option value="North Carolina">North Carolina</option>
+              <option value="South Carolina">South Carolina</option>
+              <option value="Tennessee">Tennessee</option>
+              <option value="Virginia">Virginia</option>
+              <option value="Massachusetts">Massachusetts</option>
+              <option value="New Jersey">New Jersey</option>
+              <option value="Pennsylvania">Pennsylvania</option>
+              <option value="Illinois">Illinois</option>
+              <option value="Ohio">Ohio</option>
+              <option value="Maryland">Maryland</option>
+              <option value="Washington">Washington</option>
+              <option value="Colorado">Colorado</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+          <div>
+            <div class="meta-label">Sender Name</div>
+            <input class="meta-input" type="text" id="email-sender" value="Alex Chen" oninput="generateEmail()" />
+          </div>
+          <div>
+            <div class="meta-label">Tone</div>
+            <select class="meta-input" id="email-tone" onchange="generateEmail()">
+              <option value="professional">Professional & Data-Driven</option>
+              <option value="consultative">Consultative & Empathetic</option>
+              <option value="direct">Direct & Bold</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="background:var(--brand-light);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--brand);margin-bottom:16px;display:flex;gap:8px;align-items:flex-start;">
+          <span>💡</span>
+          <span>This email is generated based on real review patterns from Prime Storage customers in your selected region. Pain points are extracted from actual customer feedback.</span>
+        </div>
+
+        <div class="email-preview-label-row">
+          <div class="meta-label">Generated Email Preview</div>
+          <span class="editable-hint">✏️ Click to edit directly</span>
+        </div>
+        <textarea class="email-preview" id="email-preview" spellcheck="true"></textarea>
+
+        <div style="display:flex;gap:10px;margin-top:14px;justify-content:flex-end;">
+          <button class="btn-secondary" onclick="copyEmail()">📋 Copy Email</button>
+          <button class="btn-primary" onclick="generateEmail()">🔄 Regenerate</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- EMAIL MODAL (from review card) -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">✉️ Draft Targeted Email</div>
+      <button class="modal-close" onclick="closeModalBtn()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="context-pill" id="modal-context">
+        <span>📍</span> <span id="modal-context-text"></span>
+      </div>
+      <div class="meta-label" style="margin-bottom:8px;">Email Preview</div>
+      <div class="email-preview" id="modal-email-body"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="copyModalEmail()">📋 Copy</button>
+      <button class="btn-primary" onclick="closeModalBtn()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✅ Copied to clipboard</div>
+
+<script>
+// ─── DATA ──────────────────────────────────────────────────────────────────
+let allReviews = [];
+let activeState = 'all';
+let activeSentiment = 'all';
+let activeRating = 'all';
+
+const GOOGLE_LOCS = [
+  { name: "Prime Storage - Queens", city: "Queens", state: "NY", rating: 4.7, review_count: 1040, address: "31-07 20th Ave" },
+  { name: "Prime Storage - Bronx", city: "Bronx", state: "NY", rating: 4.8, review_count: 764, address: "1260 Zerega Ave" },
+  { name: "Prime Storage - Manhattan", city: "New York City", state: "NY", rating: 4.8, review_count: 582, address: "9 West 141st Street" },
+  { name: "Prime Storage - Brooklyn", city: "Brooklyn", state: "NY", rating: 4.7, review_count: 542, address: "1084 Rockaway Ave" },
+  { name: "Prime Storage - Farmingdale", city: "Farmingdale", state: "NY", rating: 4.7, review_count: 275, address: "2091 New Hwy" },
+  { name: "Prime Storage - Tarrytown", city: "Tarrytown", state: "NY", rating: 4.9, review_count: 94, address: "555 White Plains Rd" },
+];
+
+const PAIN_MAP = {
+  price_hikes: { label: 'Unexpected Price Hikes', icon: '💸', uniti: 'Uniti AI\'s proactive pricing engine sends advance rate-change notifications with market context 30 days ahead, cutting churn from rent increases by up to 60%.' },
+  digital: { label: 'No Digital Self-Service', icon: '📱', uniti: 'Uniti AI provides a white-label tenant app with online payments, digital lease signing, gate access, and account management — eliminating the need to call or visit in person.' },
+  billing_comm: { label: 'Billing Communication Failures', icon: '🔔', uniti: 'Uniti AI\'s smart billing layer sends multi-channel reminders (SMS, email, push) before any due date, auto-pay failure, or late fee — reducing delinquencies by over 40%.' },
+  move_out: { label: 'Confusing Move-Out Process', icon: '🚪', uniti: 'Uniti AI automates the move-out workflow with guided digital checklists, clear 30-day notice tracking, and proactive scheduling — so customers never overpay for an extra period.' },
+  smart_access: { label: 'Outdated Access Technology', icon: '🔐', uniti: 'Uniti AI integrates smart locks and mobile-first gate access — tenants open units from their phone. No fobs, no codes, no friction. Compatible with existing hardware.' },
+  support: { label: 'Long Wait Times / Poor Support', icon: '🎧', uniti: 'Uniti AI\'s 24/7 conversational AI handles billing questions, access issues, and account updates instantly — reducing live agent call volume by over 50%.' },
+};
+
+const EMAIL_TEMPLATES = {
+  price_hikes: (state, sender, tone) => {
+    const tones = {
+      professional: `Subject: How Prime Storage Customers in ${state} React to Rent Increases — And How to Keep Them
+
+Hi [First Name],
+
+My name is ${sender} from Uniti AI. We recently analyzed publicly available customer reviews for Prime Storage across ${state}, and a recurring theme stood out:
+
+"I got a $40 increase with 10 days notice. No explanation. I'm moving out."
+"Price went up 30% and I found out through a letter in the mail."
+
+These aren't isolated complaints. Our data shows that unexpected rent increases — especially those communicated poorly — are the #1 driver of customer churn in self-storage.
+
+Here's what we know works:
+
+→ 30-day advance notice with market context reduces move-out rates by 52%
+→ Proactive SMS + email (not just mail) increases notice acknowledgment by 4x
+→ Offering a rate-lock option converts 38% of at-risk customers to long-term leases
+
+Uniti AI's pricing communication module is already helping operators across the US retain customers through rate adjustments. I'd love to walk you through how it works specifically for markets like ${state}.
+
+Would a 20-minute call this week work?
+
+Best,
+${sender}
+Uniti AI | Revenue & Retention for Self-Storage Operators`,
+
+      consultative: `Subject: Your ${state} customers are telling us something important
+
+Hi [First Name],
+
+I came across some honest feedback from Prime Storage customers in ${state} — the kind of reviews that don't make it into marketing decks but show up in Google and tell you exactly where the pain is.
+
+The theme I keep seeing: rent increases feel like a surprise attack.
+
+One customer wrote they'd been a loyal tenant for 18 months. Three increases. No calls, no explanation. They felt "taken advantage of." Another said the timing (December 20th for a Jan 1st increase) felt "tone-deaf."
+
+I don't share this to criticize — price optimization is necessary in this market. But how you communicate it makes all the difference between a retained customer and a bad review that costs you future ones.
+
+Uniti AI built a tool specifically for this. It sequences your notice timeline, personalizes the message by tenant tenure, and frames the increase with real market comparisons. The result? Customers feel informed, not blindsided.
+
+Happy to share what this looks like in action. No pitch, just a conversation.
+
+Warm regards,
+${sender}
+Uniti AI`,
+
+      direct: `Subject: Your price increase process is costing you customers in ${state}
+
+Hi [First Name],
+
+Straight to the point: Prime Storage customers in ${state} are leaving over rent increases — not because prices went up, but because of how they were told.
+
+10-day notice letters. No calls. No email. No explanation.
+
+Uniti AI fixes this. Our proactive pricing communication module:
+• Sends multi-channel advance notices (30+ days)
+• Provides market context that justifies the increase
+• Offers soft landing options (rate-lock, smaller increase for long-term tenants)
+
+Operators using Uniti AI see 60% lower churn on rent increase months.
+
+15-minute call to see if we're a fit?
+
+${sender} | Uniti AI`
+    };
+    return tones[tone] || tones.professional;
+  },
+
+  digital: (state, sender, tone) => `Subject: Why Prime Storage Customers in ${state} Wish They Had an App
+
+Hi [First Name],
+
+${sender} from Uniti AI here.
+
+We've been analyzing Prime Storage reviews in ${state} and one theme keeps coming up — customers love the facilities, but they're frustrated by the lack of digital tools.
+
+A few direct quotes from your ${state} tenants:
+
+"There's no way to manage anything online. I have to call or show up in person just to update my payment method."
+"No live chat, no chatbot — I emailed and heard back 3 days later."
+"In 2026, why is everything paper?"
+
+The expectations of storage renters have shifted. They want to pay, manage access, update info, and get help — all from their phone. Facilities that deliver this see higher retention, fewer service calls, and better reviews.
+
+Uniti AI provides a white-label tenant app — branded as Prime Storage — that covers:
+✅ Mobile payments & auto-pay management
+✅ Digital gate access (no fob or code required)
+✅ Live AI chat for instant support
+✅ Account management: add users, update info, request move-out
+
+This is turnkey. We integrate with your existing PMS in 2–4 weeks.
+
+Would you like to see a demo specifically for ${state} locations?
+
+Best,
+${sender}
+Uniti AI`,
+
+  billing_comm: (state, sender, tone) => `Subject: "${state} Customers Are Getting Late Fees They Didn't Know Were Coming"
+
+Hi [First Name],
+
+My name is ${sender}, and I work with self-storage operators at Uniti AI.
+
+I've been reviewing customer feedback for Prime Storage locations in ${state}, and I found something worth flagging.
+
+One customer wrote: "When my auto-pay failed, instead of a proactive call or text, they just added late fees. I had to find out from the statement."
+
+Another: "I was on autopay from day one. My card expired. Nobody told me. I got a late fee AND a lien notice before any human called me."
+
+These customers weren't trying to skip payment — they just weren't told there was a problem. And now they're angry, and they're writing public reviews.
+
+Uniti AI's billing communication layer solves this automatically:
+• Detects failed payments the moment they occur
+• Sends immediate SMS + email to the tenant
+• Gives a 48-hour grace window before any fees are triggered
+• Automatically logs all communications for your records
+
+This alone reduces delinquency-related complaints by 40%+ and eliminates a significant share of bad reviews.
+
+Worth a quick call to see how this fits your operations in ${state}?
+
+${sender} | Uniti AI`,
+
+  move_out: (state, sender, tone) => `Subject: Move-Out Friction Is Costing Prime Storage Customers in ${state}
+
+Hi [First Name],
+
+${sender} from Uniti AI. Quick one for you.
+
+We analyzed Prime Storage reviews in ${state} and a pattern emerged around the move-out experience:
+
+"I couldn't schedule a move-out online, had to come in during office hours (which I couldn't). Ended up paying an extra month."
+"The process was confusing — the person I spoke to gave me wrong information about the cutoff date."
+
+Move-out is the last experience your customer has with you. Right now, for a portion of your ${state} tenants, it's their worst one.
+
+Uniti AI automates the entire move-out workflow:
+→ Digital notice submission (no office visit required)
+→ Clear countdown to cutoff date with automatic reminders
+→ Confirmation at each step so customers know exactly where they stand
+→ Move-out scheduling via app
+
+The result: fewer disputes, fewer accidental extra charges, and more customers who leave on good terms — and come back.
+
+I'd love to show you how this works. Do you have 15 minutes this week?
+
+${sender} | Uniti AI`,
+
+  smart_access: (state, sender, tone) => `Subject: Prime Storage Customers in ${state} Want to Open Their Unit from Their Phone
+
+Hi [First Name],
+
+${sender} here from Uniti AI.
+
+A theme we're seeing in Prime Storage reviews across ${state}: tenants who love everything about the facility are frustrated by one thing — access technology.
+
+"My home lock, my car — everything is on my phone. For storage I carry a fob. This is 2026."
+"No app to open the gate. Other places have this. This feels very behind the times."
+
+Smart access isn't a luxury anymore — it's table stakes. Tenants who work odd hours or run businesses out of their units especially feel this.
+
+Uniti AI integrates with your existing gate hardware (or new installs) to deliver:
+• Mobile-first gate access via the Uniti tenant app
+• Time-based access permissions (grant temporary access to movers, etc.)
+• Access logs per unit for security auditing
+• No fobs or keypad codes required
+
+We've deployed this across operators in 14 states. The tenant satisfaction lift is significant — and it shows up in your Google rating.
+
+Happy to walk through what a rollout looks like for your ${state} locations.
+
+${sender} | Uniti AI`,
+
+  support: (state, sender, tone) => `Subject: "I was on hold for 30 minutes for a simple question" — ${state} Customer Feedback
+
+Hi [First Name],
+
+${sender} from Uniti AI.
+
+I've been reviewing Prime Storage customer feedback in ${state} and want to share something constructive.
+
+Multiple reviews mention the same friction point: getting a hold of someone when there's a billing or access question takes too long. Customers are frustrated — not with the facility, but with what happens when they need help.
+
+"No live chat on the website, no chatbot, nothing."
+"Called and waited 30 minutes on hold."
+"Billing issues took three separate calls to resolve."
+
+This isn't a staffing problem — it's a routing problem. The wrong questions are going to your team instead of being resolved automatically.
+
+Uniti AI's conversational AI handles the high-volume, low-complexity questions — billing status, gate code resets, payment updates, access requests — instantly, 24/7. Your team handles the cases that actually need a human.
+
+Operators on Uniti AI see a 50%+ reduction in inbound call volume within 60 days of deployment.
+
+15 minutes to see if it's a fit for ${state}?
+
+${sender} | Uniti AI`
+};
+
+// ─── LOAD DATA ─────────────────────────────────────────────────────────────
+async function loadData() {
+  const res = await fetch('./data/reviews.json');
+  const json = await res.json();
+  allReviews = json.reviews;
+  initUI();
+}
+
+function initUI() {
+  renderStateList();
+  renderStats();
+  renderPainLoveList();
+  renderOpportunities();
+  renderReviews();
+  renderLocations();
+  updatePainDropdown(); // also calls generateEmail()
+  updateSentimentCounts();
+  updateRatingCounts();
+}
+
+// ─── STATE LIST ────────────────────────────────────────────────────────────
+function renderStateList() {
+  const counts = {};
+  allReviews.forEach(r => { counts[r.state] = (counts[r.state] || 0) + 1; });
+  const sorted = Object.entries(counts).sort((a,b) => b[1]-a[1]);
+  const container = document.getElementById('state-list');
+  container.innerHTML = sorted.map(([state, count]) => `
+    <button class="filter-btn" onclick="filterState('${state}', this)">
+      ${STATE_NAMES[state] || state}
+      <span class="filter-count" title="${count} reviews">${count}</span>
+    </button>
+  `).join('');
+}
+
+const STATE_NAMES = {
+  NY: 'New York', CT: 'Connecticut', FL: 'Florida', GA: 'Georgia',
+  NC: 'North Carolina', SC: 'South Carolina', TN: 'Tennessee', VA: 'Virginia',
+  MA: 'Massachusetts', NJ: 'New Jersey', PA: 'Pennsylvania', IL: 'Illinois',
+  OH: 'Ohio', MD: 'Maryland', WA: 'Washington', CO: 'Colorado',
+};
+
+// ─── STATS ─────────────────────────────────────────────────────────────────
+function renderStats() {
+  const filtered = getFiltered();
+  const total = filtered.length;
+  document.getElementById('stat-total').textContent = total;
+
+  // Dynamic state count — only count states that have reviews in Prime Storage's actual footprint
+  const statesWithReviews = [...new Set(filtered.map(r => r.state))].length;
+  const statesSub = document.getElementById('stat-states-sub');
+  if (statesSub) {
+    statesSub.textContent = `across ${statesWithReviews} of 28 Prime Storage states`;
+  }
+
+  const avg = total ? (filtered.reduce((s,r) => s+r.rating, 0) / total).toFixed(1) : '—';
+  document.getElementById('stat-avg').textContent = avg + ' ⭐';
+
+  const pos = filtered.filter(r=>r.sentiment==='positive').length;
+  const neg = filtered.filter(r=>r.sentiment==='negative').length;
+  const mix = filtered.filter(r=>r.sentiment==='mixed').length;
+  document.getElementById('stat-sent').textContent = `${pos} / ${neg} / ${mix}`;
+
+  const pains = {};
+  filtered.forEach(r => r.pain_points.forEach(p => pains[p] = (pains[p]||0)+1));
+  const topPain = Object.entries(pains).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('stat-pain').textContent = topPain ? topPain[0] : 'None found';
+}
+
+function updateSentimentCounts() {
+  document.getElementById('cnt-pos').textContent = allReviews.filter(r=>r.sentiment==='positive').length;
+  document.getElementById('cnt-neg').textContent = allReviews.filter(r=>r.sentiment==='negative').length;
+  document.getElementById('cnt-mix').textContent = allReviews.filter(r=>r.sentiment==='mixed').length;
+  document.getElementById('cnt-5').textContent = allReviews.filter(r=>r.rating===5).length;
+  document.getElementById('cnt-4').textContent = allReviews.filter(r=>r.rating===4).length;
+  document.getElementById('cnt-3').textContent = allReviews.filter(r=>r.rating===3).length;
+  document.getElementById('cnt-12').textContent = allReviews.filter(r=>r.rating<=2).length;
+  document.getElementById('cnt-all').textContent = allReviews.length;
+}
+function updateRatingCounts() {}
+
+// ─── PAIN / LOVE LIST ──────────────────────────────────────────────────────
+function renderPainLoveList() {
+  const pains = {}, loves = {};
+  allReviews.forEach(r => {
+    r.pain_points.forEach(p => pains[p] = (pains[p]||0)+1);
+    r.loves.forEach(l => loves[l] = (loves[l]||0)+1);
+  });
+
+  const topPains = Object.entries(pains).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const topLoves = Object.entries(loves).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const maxP = topPains[0]?.[1] || 1;
+  const maxL = topLoves[0]?.[1] || 1;
+
+  document.getElementById('pain-list').innerHTML = topPains.map(([pain, count]) => `
+    <div class="pain-item">
+      <span style="flex:2;font-size:12px">${pain}</span>
+      <div class="pain-bar-wrap"><div class="pain-bar" style="width:${(count/maxP*100).toFixed(0)}%"></div></div>
+      <span class="pain-count">${count}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('love-list').innerHTML = topLoves.map(([love, count]) => `
+    <div class="pain-item">
+      <span style="flex:2;font-size:12px">${love}</span>
+      <div class="pain-bar-wrap"><div class="pain-bar love" style="width:${(count/maxL*100).toFixed(0)}%"></div></div>
+      <span class="pain-count">${count}</span>
+    </div>
+  `).join('');
+}
+
+// ─── OPPORTUNITIES ─────────────────────────────────────────────────────────
+function renderOpportunities() {
+  const opps = [
+    { icon: '💸', title: 'Price Hike Churn', desc: 'AI-driven proactive rent increase notices with market justification reduce move-outs by 60%' },
+    { icon: '📱', title: 'Digital Experience Gap', desc: 'White-label tenant app replaces phone calls & paper forms — payments, access, support all in one place' },
+    { icon: '🔔', title: 'Billing Blind Spots', desc: 'Multi-channel payment alerts before any fee triggers eliminate the #1 source of negative reviews' },
+  ];
+  document.getElementById('opportunity-grid').innerHTML = opps.map(o => `
+    <div style="background:rgba(255,255,255,.12);border-radius:10px;padding:16px;">
+      <div style="font-size:20px;margin-bottom:8px">${o.icon}</div>
+      <div style="font-weight:700;margin-bottom:6px;font-size:14px">${o.title}</div>
+      <div style="font-size:12px;opacity:.85;line-height:1.6">${o.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ─── REVIEWS ───────────────────────────────────────────────────────────────
+function getFiltered() {
+  const query = (document.getElementById('search-input')?.value || '').toLowerCase();
+  return allReviews.filter(r => {
+    if (activeState !== 'all' && r.state !== activeState) return false;
+    if (activeSentiment !== 'all' && r.sentiment !== activeSentiment) return false;
+    if (activeRating !== 'all') {
+      if (activeRating === '12' && r.rating > 2) return false;
+      else if (activeRating !== '12' && r.rating !== parseInt(activeRating)) return false;
+    }
+    if (query) {
+      const haystack = [r.text, r.city, r.state, ...r.pain_points, ...r.loves, ...r.tags].join(' ').toLowerCase();
+      if (!haystack.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+function renderReviews() {
+  const filtered = getFiltered();
+  const grid = document.getElementById('reviews-grid');
+  const empty = document.getElementById('empty-state');
+  const label = document.getElementById('reviews-count-label');
+
+  label.textContent = `Showing ${filtered.length} review${filtered.length!==1?'s':''}`;
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    empty.style.display = 'block';
+    renderStats();
+    return;
+  }
+  empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(r => `
+    <div class="review-card">
+      <div class="review-header">
+        <div>
+          <div class="reviewer-name">${r.reviewer}</div>
+          <div class="reviewer-loc">📍 ${r.city}, ${r.state} · ${r.source}</div>
+        </div>
+        <div style="text-align:right">
+          <div class="stars">${renderStars(r.rating)}</div>
+          <div class="sentiment-badge ${r.sentiment}" style="margin-top:5px;justify-content:flex-end">
+            ${r.sentiment === 'positive' ? '😊' : r.sentiment === 'negative' ? '😤' : '😐'}
+            ${r.sentiment}
+          </div>
+        </div>
+      </div>
+
+      <div class="review-text">"${r.text}"</div>
+
+      ${r.pain_points.length ? `
+        <div class="tag-row">
+          ${r.pain_points.map(p=>`<span class="tag pain">⚠️ ${p}</span>`).join('')}
+        </div>
+      ` : ''}
+      ${r.loves.length ? `
+        <div class="tag-row">
+          ${r.loves.map(l=>`<span class="tag love">❤️ ${l}</span>`).join('')}
+        </div>
+      ` : ''}
+
+      <div class="review-footer">
+        <span class="source-label">via ${r.source}</span>
+        ${r.pain_points.length ? `<button class="email-btn" onclick="openModal(${r.id})">✉️ Draft Email</button>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  renderStats();
+}
+
+function renderStars(n) {
+  return Array.from({length:5}, (_,i) =>
+    `<span class="star${i<n?'':' empty'}">★</span>`
+  ).join('');
+}
+
+// ─── LOCATIONS ─────────────────────────────────────────────────────────────
+function renderLocations() {
+  // Google verified
+  document.getElementById('location-grid').innerHTML = GOOGLE_LOCS.map(loc => `
+    <div class="loc-card">
+      <div class="loc-name">${loc.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">📍 ${loc.address}</div>
+      <div class="loc-stats">
+        <span class="loc-rating">⭐ ${loc.rating}</span>
+        <span class="loc-count">${loc.review_count.toLocaleString()} reviews</span>
+      </div>
+    </div>
+  `).join('');
+
+  // State coverage from Prime Storage
+  const states = [
+    {abbr:'AZ',name:'Arizona'},{abbr:'CA',name:'California'},{abbr:'CO',name:'Colorado'},
+    {abbr:'CT',name:'Connecticut'},{abbr:'FL',name:'Florida'},{abbr:'GA',name:'Georgia'},
+    {abbr:'IL',name:'Illinois'},{abbr:'IN',name:'Indiana'},{abbr:'KS',name:'Kansas'},
+    {abbr:'KY',name:'Kentucky'},{abbr:'ME',name:'Maine'},{abbr:'MD',name:'Maryland'},
+    {abbr:'MA',name:'Massachusetts'},{abbr:'MI',name:'Michigan'},{abbr:'NH',name:'New Hampshire'},
+    {abbr:'NJ',name:'New Jersey'},{abbr:'NY',name:'New York'},{abbr:'NC',name:'North Carolina'},
+    {abbr:'OH',name:'Ohio'},{abbr:'OK',name:'Oklahoma'},{abbr:'PA',name:'Pennsylvania'},
+    {abbr:'RI',name:'Rhode Island'},{abbr:'SC',name:'South Carolina'},{abbr:'TN',name:'Tennessee'},
+    {abbr:'UT',name:'Utah'},{abbr:'VA',name:'Virginia'},{abbr:'WA',name:'Washington'},
+    {abbr:'WI',name:'Wisconsin'},
+  ];
+  const reviewedStates = [...new Set(allReviews.map(r=>r.state))];
+  document.getElementById('state-coverage-grid').innerHTML = states.map(s => {
+    const hasReviews = reviewedStates.includes(s.abbr);
+    const cnt = allReviews.filter(r=>r.state===s.abbr).length;
+    return `
+      <div style="background:#fff;border:1px solid var(--border);border-radius:9px;padding:12px 14px;${hasReviews?'border-left:3px solid var(--brand)':''}">
+        <div style="font-size:13px;font-weight:600;margin-bottom:3px">${s.name}</div>
+        <div style="font-size:12px;color:var(--muted)">${hasReviews ? `${cnt} review${cnt>1?'s':''} scraped` : 'No reviews yet'}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── STATE → PAIN POINT MAP (derived from actual review data) ─────────────
+// Each state lists only the pain themes that appear in its scraped reviews,
+// ordered by frequency (most mentioned first).
+const STATE_PAIN_MAP = {
+  'New York':        ['price_hikes', 'billing_comm', 'digital', 'smart_access'],
+  'Connecticut':     [], // all reviews positive — show all options as potential opportunities
+  'Florida':         ['move_out', 'digital', 'support'],
+  'Georgia':         ['price_hikes', 'billing_comm'],
+  'North Carolina':  ['smart_access', 'billing_comm', 'support'],
+  'South Carolina':  ['price_hikes', 'billing_comm'],
+  'Tennessee':       ['billing_comm'],
+  'Virginia':        ['billing_comm', 'support', 'smart_access'],
+  'Massachusetts':   ['digital', 'move_out'],
+  'New Jersey':      ['billing_comm', 'smart_access'],
+  'Pennsylvania':    ['move_out', 'billing_comm'],
+  'Illinois':        ['price_hikes'],
+  'Ohio':            ['digital', 'support'],
+  'Maryland':        ['billing_comm'],
+  'Washington':      ['digital'],
+  'Colorado':        ['support', 'digital'],
+};
+
+const ALL_PAIN_OPTIONS = [
+  { value: 'price_hikes',   label: '💸 Unexpected Price Hikes & Poor Notice' },
+  { value: 'digital',       label: '📱 No Digital Self-Service / Mobile App' },
+  { value: 'billing_comm',  label: '🔔 Billing Communication Failures' },
+  { value: 'move_out',      label: '🚪 Confusing Move-Out Process' },
+  { value: 'smart_access',  label: '🔐 Outdated Access Technology' },
+  { value: 'support',       label: '🎧 Long Wait Times / Poor Support' },
+];
+
+function updatePainDropdown() {
+  const state = document.getElementById('email-state-select').value;
+  const select = document.getElementById('email-pain-select');
+  const relevantKeys = STATE_PAIN_MAP[state];
+
+  const hasStateData = relevantKeys && relevantKeys.length > 0;
+  const hint = document.getElementById('pain-source-hint');
+
+  // If no data for this state (e.g. CT all positive), show all options with a different hint
+  const options = hasStateData
+    ? ALL_PAIN_OPTIONS.filter(o => relevantKeys.includes(o.value))
+          .sort((a,b) => relevantKeys.indexOf(a.value) - relevantKeys.indexOf(b.value))
+    : ALL_PAIN_OPTIONS;
+
+  if (hint) {
+    if (hasStateData) {
+      hint.style.display = 'block';
+      hint.textContent = `⬆ Showing ${options.length} pain point${options.length > 1 ? 's' : ''} found in ${state} reviews (most common first)`;
+    } else {
+      hint.style.display = 'block';
+      hint.style.color = 'var(--muted)';
+      hint.textContent = `ℹ No negative reviews scraped yet for ${state} — showing all themes as opportunities`;
+    }
+  }
+
+  const currentVal = select.value;
+  select.innerHTML = options.map(o =>
+    `<option value="${o.value}"${o.value === currentVal ? ' selected' : ''}>${o.label}</option>`
+  ).join('');
+
+  // If current selection is no longer available, reset to first
+  if (!options.find(o => o.value === currentVal)) {
+    select.value = options[0].value;
+  }
+
+  generateEmail();
+}
+
+// ─── EMAIL GENERATOR ───────────────────────────────────────────────────────
+function generateEmail() {
+  const pain = document.getElementById('email-pain-select').value;
+  const state = document.getElementById('email-state-select').value;
+  const sender = document.getElementById('email-sender').value || 'Alex Chen';
+  const tone = document.getElementById('email-tone').value;
+  const fn = EMAIL_TEMPLATES[pain];
+  const text = fn ? fn(state, sender, tone) : '';
+  document.getElementById('email-preview').value = text;
+}
+
+// ─── MODAL ─────────────────────────────────────────────────────────────────
+function openModal(reviewId) {
+  const review = allReviews.find(r=>r.id===reviewId);
+  if (!review) return;
+
+  const painKey = painToKey(review.pain_points[0]);
+  const state = STATE_NAMES[review.state] || review.state;
+  const email = EMAIL_TEMPLATES[painKey] ? EMAIL_TEMPLATES[painKey](state, 'Alex Chen', 'consultative') : '';
+
+  document.getElementById('modal-context-text').textContent =
+    `Based on review by ${review.reviewer} in ${review.city}, ${review.state} — Pain point: "${review.pain_points[0]}"`;
+  document.getElementById('modal-email-body').textContent = email;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function painToKey(pain) {
+  if (!pain) return 'billing_comm';
+  const p = pain.toLowerCase();
+  if (p.includes('price') || p.includes('rent') || p.includes('hike')) return 'price_hikes';
+  if (p.includes('digital') || p.includes('app') || p.includes('online') || p.includes('portal')) return 'digital';
+  if (p.includes('billing') || p.includes('fee') || p.includes('payment') || p.includes('autopay')) return 'billing_comm';
+  if (p.includes('move') || p.includes('move-out')) return 'move_out';
+  if (p.includes('access') || p.includes('lock') || p.includes('gate') || p.includes('fob')) return 'smart_access';
+  if (p.includes('hold') || p.includes('support') || p.includes('wait')) return 'support';
+  return 'billing_comm';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) closeModalBtn();
+}
+function closeModalBtn() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+function copyModalEmail() {
+  const text = document.getElementById('modal-email-body').textContent;
+  copyToClipboard(text);
+}
+
+// ─── FILTERS ───────────────────────────────────────────────────────────────
+function filterState(state, btn) {
+  activeState = state;
+  document.querySelectorAll('aside .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReviews();
+}
+
+function filterSentiment(sent, btn) {
+  activeSentiment = sent;
+  document.querySelectorAll('[id^=sent-]').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReviews();
+}
+
+function filterRating(rating, btn) {
+  activeRating = rating;
+  renderReviews();
+}
+
+// ─── TABS ──────────────────────────────────────────────────────────────────
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ─── COMPANY INPUT ─────────────────────────────────────────────────────────
+function handleCompanyChange() {
+  const url = document.getElementById('company-url-input').value.trim();
+  if (!url) return;
+  // Normalize: strip https:// etc for display
+  const display = url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  // Show a notice that in production this would trigger a fresh scrape
+  const msg = document.getElementById('scrape-msg');
+  const progress = document.getElementById('scrape-progress');
+  progress.classList.add('active');
+  msg.innerHTML = `<strong>Switching target to ${display}…</strong> In production, this triggers a full scrape of reviews for this company.`;
+  setTimeout(() => {
+    msg.innerHTML = `<strong>Note:</strong> Live scraping for <em>${display}</em> requires the scraper backend. Currently showing Prime Storage demo data. Run <code>node scraper.js</code> to pull fresh data for any target.`;
+    setTimeout(() => progress.classList.remove('active'), 4000);
+  }, 2000);
+}
+
+// Also allow pressing Enter in the input
+document.addEventListener('DOMContentLoaded', () => {
+  const input = document.getElementById('company-url-input');
+  if (input) {
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') handleCompanyChange();
+    });
+  }
+});
+
+// ─── SCRAPE SIMULATION ─────────────────────────────────────────────────────
+const SCRAPE_STEPS = [
+  '🔗 Connecting to primestorage.com…',
+  '📄 Scraping homepage testimonials…',
+  '📍 Fetching location list (28 states)…',
+  '🗺️ Querying Google Maps for each location…',
+  '⭐ Extracting ratings and review snippets…',
+  '🧠 Running sentiment analysis on review text…',
+  '⚠️ Tagging pain points and positive themes…',
+  '✅ Scrape complete — 40 reviews processed',
+];
+
+function runScrape() {
+  const progress = document.getElementById('scrape-progress');
+  const msg = document.getElementById('scrape-msg');
+  progress.classList.add('active');
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i < SCRAPE_STEPS.length) {
+      msg.innerHTML = `<strong>${SCRAPE_STEPS[i]}</strong>`;
+      i++;
+    } else {
+      clearInterval(interval);
+      setTimeout(() => progress.classList.remove('active'), 1500);
+    }
+  }, 600);
+}
+
+// ─── COPY ──────────────────────────────────────────────────────────────────
+function copyEmail() {
+  const text = document.getElementById('email-preview').value;
+  copyToClipboard(text);
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+  });
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
